@@ -6,20 +6,10 @@ Setup Cloudflare: <https://www.cloudflare.com/a/dns/renuoapp.ch>
 
 After the link add the following records to renuoapp.ch
 
-<table>
-<tr>
- <td> Name
- <td> Type
- <td> Content
-<tr>
- <td> [project-name]-develop
- <td> CNAME
- <td> [develop-app-host]
-<tr>
- <td> [project-name]-main
- <td> CNAME
- <td> [main-app-host]
-</table>
+| Name  | Type | Content  |
+|---------|-------|--------|
+| [project-name]-develop   | CNAME  | [develop-app-host]     |
+| [project-name]-main    | CNAME | [main-app-host]     |
 
 * Now open
   * <http://[project-name]-main.renuoapp.ch/home/check>

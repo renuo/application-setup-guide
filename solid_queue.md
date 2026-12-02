@@ -7,11 +7,9 @@ Solid queue is a backend framework for active jobs that stores the queue in a db
 development:
   <<: *default
   database: [application_name]_development
-    
 test:
   <<: *default
   database: [application_name]_test
-    
 production:
   <<: *default
   url: <%= ENV["DATABASE_URL"] %>

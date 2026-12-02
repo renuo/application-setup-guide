@@ -6,6 +6,7 @@
 - [ ] CI configured
 - [ ] Server created
 - [ ] CD configured
+- [ ] Review apps configured
 - [ ] App running
 - [ ] Linting tools installed
 - [ ] RSpec installed

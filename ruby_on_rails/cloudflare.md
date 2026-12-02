@@ -1,11 +1,25 @@
 # Cloudflare
 
-In Cloudflare you will set up the DNS to you application in conjunction with deploio.
+In Cloudflare you will set up the DNS to your application.
 
 Setup Cloudflare: <https://www.cloudflare.com/a/dns/renuoapp.ch>
 
-After the link you will have to set the Cname to your Deplo.io application.
-In Deplo.io under hosts you will find the Cname target pasting that into your Cloudflare as the target you will have successfully created a domain.
+After the link add the following records to renuoapp.ch
+
+<table>
+<tr>
+ <td> Name
+ <td> Type
+ <td> Content
+<tr>
+ <td> [project-name]-develop
+ <td> CNAME
+ <td> [develop-app-host]
+<tr>
+ <td> [project-name]-main
+ <td> CNAME
+ <td> [main-app-host]
+</table>
 
 * Now open
   * <http://[project-name]-main.renuoapp.ch/home/check>

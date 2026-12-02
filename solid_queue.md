@@ -8,7 +8,7 @@ development:
   <<: *default
   database: [application_name]_development
     
-development:
+test:
   <<: *default
   database: [application_name]_test
     
@@ -31,5 +31,5 @@ config.solid_queue.connects_to = { database: { writing: :primary } }
 
 plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"] || Rails.env.development?
 ```
-After this you will copy the contents from db/schema_queue.rb. It is important that you only copy the table creates.
+After this you will copy the contents from db/queue_schema.rb. It is important that you only copy the table creates and their corresponding primary keys.
 Then generate an empty migration with `bin/rails generate migration SolidQueue` then paste into the change function the contents and execute `bin/rails db:migrate`

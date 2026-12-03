@@ -1,6 +1,14 @@
 # Cloudflare
 
+On Cloudflare you will set up the DNS records for your application.
+
 Setup Cloudflare: <https://www.cloudflare.com/a/dns/renuoapp.ch>
+by adding the following records to renuoapp.ch
+
+| Name                     | Type   | Content                |
+|--------------------------|--------|------------------------|
+| [project-name]-develop   | CNAME  | [develop-app-host]     |
+| [project-name]-main      | CNAME | [main-app-host]        |
 
 * Now open
   * <http://[project-name]-main.renuoapp.ch/home/check>

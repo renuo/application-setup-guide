@@ -8,7 +8,7 @@ by adding the following records to renuoapp.ch
 | Name                     | Type   | Content                |
 |--------------------------|--------|------------------------|
 | [project-name]-develop   | CNAME  | [develop-app-host]     |
-| [project-name]-main      | CNAME | [main-app-host]        |
+| [project-name]-main      | CNAME  | [main-app-host]        |
 
 * Now open
   * <http://[project-name]-main.renuoapp.ch/home/check>

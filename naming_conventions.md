@@ -42,7 +42,7 @@ The naming conventions should be applied everywhere. Some examples:
 * New Relic (`[project-name]-[branch]`)
 * Get Sentry
 * App name in Rails
-* Sparkpost Account
+* Sendibus mail servers (`[project-name]-[branch]`)
 * External services (e.g. datatrans)
 * Database names
 * Nginx / Apache

@@ -1,6 +1,6 @@
 # Sendibus
 
-[Sendibus](https://sendibus.ch) is our mail delivery service and replaces Sparkpost for new projects. Each app gets its own mail server per environment.
+[Sendibus](https://sendibus.ch) is our self-hosted mail delivery service. Each app gets its own mail server per environment.
 
 For the Rails configuration see [Send Emails](ruby_on_rails/send_emails.md).
 
@@ -11,7 +11,6 @@ We use the following Sendibus organizations:
 | Renuo (production) | `renuo`         | `main` environment          |
 | Renuo (develop)    | `renuo-develop` | `develop` environment       |
 | Renuo (local)      |                 | local testing               |
-| onlylogs           |                 | onlylogs only, not for apps |
 
 In the examples below, replace `[project-name]` with the name of your project.
 

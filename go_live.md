@@ -4,13 +4,11 @@
 
 * Check your DNS records, for example
   * `CNAME` to Heroku ([see their docs](https://devcenter.heroku.com/articles/custom-domains))
-  * SPF, DKIM and return path records for the [Sendibus sending domain](sendibus.md)
+  * Mails: SPF, DKIM and return path records for the sending domain
   * `CAA` records ([see Cloudflare](https://developers.cloudflare.com/ssl/edge-certificates/caa-records/#create-caa-records))
-* If the app has been sending from the renuoapp.ch domain and the project has its own domain now, add the own domain to the
-  `[project-name]-main` mail server in Sendibus and update `MAIL_SENDER`
-* Verify that emails are delivered and the sending domain is verified in Sendibus
-  (`https://sendibus.ch/org/renuo/servers/[project-name]-main/domains`)
-* Projects still on Sparkpost: see [Sparkpost & Mailtrap (legacy)](sparkpost_and_mailtrap.md)
+* If the app has been sending from the renuoapp.ch domain and the project has its own domain now, make sure to configure the sending
+  domain and update the `MAIL_SENDER` ENV variable
+* Verify that emails are delivered and the sending domain is verified
 * Verify that SSL is working correctly
 
 If the final domain isn't already in use, you can configure it also already:

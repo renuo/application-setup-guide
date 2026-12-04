@@ -64,6 +64,6 @@ config.action_mailer.smtp_settings = {
 
 Follow the [Sendibus](../sendibus.md) guide to set up the mail servers for your environments.
 
-## Sparkpost & Mailtrap (legacy)
+## Sparkpost & Mailtrap
 
-Existing projects may still use Sparkpost. Follow the [sparkpost](../sparkpost_and_mailtrap.md) section to configure Sparkpost and Mailtrap.
+Follow the [sparkpost](../sparkpost_and_mailtrap.md) section to configure Sparkpost and Mailtrap.

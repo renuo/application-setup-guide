@@ -48,6 +48,7 @@ config.action_mailer.delivery_method = :letter_opener
 * add the following `config/environments/production.rb`:
 
 ```ruby
+config.action_mailer.delivery_method = :smtp
 config.action_mailer.smtp_settings = {
   address: ENV.fetch('MAIL_HOST'),
   port: 587,
@@ -59,6 +60,10 @@ config.action_mailer.smtp_settings = {
 }
 ```
 
+## Sendibus
+
+Follow the [Sendibus](../sendibus.md) guide to set up the mail servers for your environments.
+
 ## Sparkpost & Mailtrap
 
-Follow the [sparkpost](../sparkpost_and_mailtrap.md) section to configure Sparkpost and Mailtrap on your production environment
+Follow the [sparkpost](../sparkpost_and_mailtrap.md) section to configure Sparkpost and Mailtrap.

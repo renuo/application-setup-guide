@@ -55,7 +55,7 @@ config.action_mailer.smtp_settings = {
   enable_starttls_auto: true,
   user_name: ENV.fetch('MAIL_USERNAME'),
   password: ENV.fetch('MAIL_PASSWORD'),
-  authentication: :plain,
+  authentication: 'login',
   domain: ENV.fetch('APP_HOST')
 }
 ```

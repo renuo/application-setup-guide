@@ -4,7 +4,7 @@
 
 * Check your DNS records, for example
   * `CNAME` to Heroku ([see their docs](https://devcenter.heroku.com/articles/custom-domains))
-  * SPF, DKIM and return path records for the [Sendibus sending domain](ruby_on_rails/send_emails.md#sendibus)
+  * SPF, DKIM and return path records for the [Sendibus sending domain](sendibus.md)
   * `CAA` records ([see Cloudflare](https://developers.cloudflare.com/ssl/edge-certificates/caa-records/#create-caa-records))
 * If the app has been sending from the renuoapp.ch domain and the project has its own domain now, add the own domain to the
   `[project-name]-main` mail server in Sendibus and update `MAIL_SENDER`

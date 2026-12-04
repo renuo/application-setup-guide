@@ -1,7 +1,7 @@
 # SparkPost & Mailtrap
 
 > [!IMPORTANT]
-> Sparkpost is only used by existing projects. New projects use Sendibus, see [Send Emails](ruby_on_rails/send_emails.md#sendibus).
+> Sparkpost is only used by existing projects. New projects use Sendibus, see [Sendibus](sendibus.md).
 
 > [!WARNING]
 > Always use subaccounts in Sparkpost! Otherwise there may be compliance issues which can lead to the closing down of the whole Renuo account.

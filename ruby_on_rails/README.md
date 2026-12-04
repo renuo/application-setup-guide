@@ -73,7 +73,7 @@ The following are not part of the sequential setup. Use them as needed for your 
 * [Pull Requests Template](../templates/pull_requests_template.md)
 * [Slack and Project Notifications](../slack_and_notifications.md)
 * [Send emails](send_emails.md)
-* [Sparkpost & Mailtrap](../sparkpost_and_mailtrap.md)
+* [Sparkpost & Mailtrap (legacy)](../sparkpost_and_mailtrap.md)
 * [Devise](devise.md)
 * [Cucumber](cucumber.md)
 * [Object storage](object_storage.md)

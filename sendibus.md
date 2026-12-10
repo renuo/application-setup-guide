@@ -32,7 +32,8 @@ In the examples below, replace `[project-name]` with the name of your project.
 1. Create a mail server at <https://sendibus.ch/org/renuo-develop/servers/new>
    * Name: `[project-name]-develop`
    * Short name: `[project-name]-develop`
-   * Mode: `Live`
+   * Mode: `Live`, so testers receive the emails. Use `Development` instead if the emails should
+     only show up in Sendibus and never reach real recipients (e.g. when develop holds production data).
 1. Create an SMTP credential at `https://sendibus.ch/org/renuo-develop/servers/[project-name]-develop/credentials/new`
    * Type: `SMTP`
    * Name: `[project-name]-develop`
@@ -42,22 +43,22 @@ In the examples below, replace `[project-name]` with the name of your project.
 
 ## Set the ENV variables on Deploio
 
-Replace the placeholders with the credential key and the sender address:
+Replace `[credential-key]` with the key from 1Password and set the sender address of the app:
 
 ```sh
 nctl update app main \
   --project renuo-[project-name] \
   --env="MAIL_HOST=sendibus.ch" \
   --env="MAIL_USERNAME=renuo/[project-name]-main" \
-  --sensitive-env="MAIL_PASSWORD={CREDENTIAL_KEY}" \
-  --env="MAIL_SENDER={App Name <app@yourdomain.tld>}"
+  --sensitive-env="MAIL_PASSWORD=[credential-key]" \
+  --env="MAIL_SENDER=App Name <app@yourdomain.tld>"
 
 nctl update app develop \
   --project renuo-[project-name] \
   --env="MAIL_HOST=sendibus.ch" \
   --env="MAIL_USERNAME=renuo-develop/[project-name]-develop" \
-  --sensitive-env="MAIL_PASSWORD={CREDENTIAL_KEY}" \
-  --env="MAIL_SENDER={App Name <app@yourdomain.tld>}"
+  --sensitive-env="MAIL_PASSWORD=[credential-key]" \
+  --env="MAIL_SENDER=App Name <app@yourdomain.tld>"
 ```
 
 `MAIL_USERNAME` is always `{organization slug}/{server short name}`.

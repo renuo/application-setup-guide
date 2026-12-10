@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-0e244015.js";
+            window.path_to_searchindex_js = "searchindex-85078f35.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-170943b7.js"></script>
+        <script src="toc-c0ca9cff.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -262,7 +262,7 @@ asked to do the same.</p>
 <li>New Relic (<code>[project-name]-[branch]</code>)</li>
 <li>Get Sentry</li>
 <li>App name in Rails</li>
-<li>Sparkpost Account</li>
+<li>Sendibus mail servers (<code>[project-name]-[branch]</code>)</li>
 <li>External services (e.g. datatrans)</li>
 <li>Database names</li>
 <li>Nginx / Apache</li>
@@ -392,8 +392,12 @@ Decide with your team if you want one or two branches.</p>
 <li><a href="#run-javascript-tests-with-jest">Run JavaScript tests with Jest</a></li>
 <li><a href="#pull-requests-template">Pull Requests Template</a></li>
 <li><a href="#slack-and-notifications">Slack and Project Notifications</a></li>
-<li><a href="#-send-emails">Send emails</a></li>
+<li><a href="#-send-emails">Send emails</a>
+<ul>
+<li><a href="#sendibus-1">Sendibus</a></li>
 <li><a href="#sparkpost--mailtrap-1">Sparkpost &amp; Mailtrap</a></li>
+</ul>
+</li>
 <li><a href="#devise">Devise</a></li>
 <li><a href="#cucumber">Cucumber</a></li>
 <li><a href="#object-storage">Object storage</a></li>
@@ -1699,7 +1703,8 @@ end
 <ul>
 <li>add the following <code>config/environments/production.rb</code>:</li>
 </ul>
-<pre><code class="language-ruby">config.action_mailer.smtp_settings = {
+<pre><code class="language-ruby">config.action_mailer.delivery_method = :smtp
+config.action_mailer.smtp_settings = {
   address: ENV.fetch('MAIL_HOST'),
   port: 587,
   enable_starttls_auto: true,
@@ -1709,10 +1714,98 @@ end
   domain: ENV.fetch('APP_HOST')
 }
 </code></pre>
+<h2 id="sendibus"><a class="header" href="#sendibus">Sendibus</a></h2>
+<p>Follow the <a href="#sendibus-1">Sendibus</a> guide to set up the mail servers for your environments.</p>
 <h2 id="sparkpost--mailtrap"><a class="header" href="#sparkpost--mailtrap">Sparkpost &amp; Mailtrap</a></h2>
-<p>Follow the <a href="#sparkpost--mailtrap-1">sparkpost</a> section to configure Sparkpost and Mailtrap on your production environment</p>
+<p>Follow the <a href="#sparkpost--mailtrap-1">sparkpost</a> section to configure Sparkpost and Mailtrap.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="sendibus-1"><a class="header" href="#sendibus-1">Sendibus</a></h1>
+<p><a href="https://sendibus.ch">Sendibus</a> is our self-hosted mail delivery service. Each app gets its own mail server per environment.</p>
+<p>For the Rails configuration see <a href="#-send-emails">Send Emails</a>.</p>
+<p>We use the following Sendibus organizations:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Organization</th><th>Slug</th><th>Used for</th></tr>
+</thead>
+<tbody>
+<tr><td>Renuo (production)</td><td><code>renuo</code></td><td><code>main</code> environment</td></tr>
+<tr><td>Renuo (develop)</td><td><code>renuo-develop</code></td><td><code>develop</code> environment</td></tr>
+<tr><td>Renuo (local)</td><td></td><td>local testing</td></tr>
+</tbody>
+</table>
+</div>
+<p>In the examples below, replace <code>[project-name]</code> with the name of your project.</p>
+<h2 id="main-environment"><a class="header" href="#main-environment">main environment</a></h2>
+<ol>
+<li>Create a mail server at <a href="https://sendibus.ch/org/renuo/servers/new">https://sendibus.ch/org/renuo/servers/new</a>
+<ul>
+<li>Name: <code>[project-name]-main</code></li>
+<li>Short name: <code>[project-name]-main</code></li>
+<li>Mode: <code>Live</code></li>
+</ul>
+</li>
+<li>Create an SMTP credential at <code>https://sendibus.ch/org/renuo/servers/[project-name]-main/credentials/new</code>
+<ul>
+<li>Type: <code>SMTP</code></li>
+<li>Name: <code>[project-name]-main</code></li>
+<li>Save the key in 1Password, it is the <code>MAIL_PASSWORD</code>.</li>
+</ul>
+</li>
+<li>Add the sending domain of the app at <code>https://sendibus.ch/org/renuo/servers/[project-name]-main/domains/new</code>.
+Add the SPF, DKIM and return path records it shows to your DNS, then click “Check my records are correct”.</li>
+</ol>
+<h2 id="develop-environment"><a class="header" href="#develop-environment">develop environment</a></h2>
+<ol>
+<li>Create a mail server at <a href="https://sendibus.ch/org/renuo-develop/servers/new">https://sendibus.ch/org/renuo-develop/servers/new</a>
+<ul>
+<li>Name: <code>[project-name]-develop</code></li>
+<li>Short name: <code>[project-name]-develop</code></li>
+<li>Mode: <code>Live</code>, so testers receive the emails. Use <code>Development</code> instead if the emails should
+only show up in Sendibus and never reach real recipients (e.g. when develop holds production data).</li>
+</ul>
+</li>
+<li>Create an SMTP credential at <code>https://sendibus.ch/org/renuo-develop/servers/[project-name]-develop/credentials/new</code>
+<ul>
+<li>Type: <code>SMTP</code></li>
+<li>Name: <code>[project-name]-develop</code></li>
+<li>Save the key in 1Password, it is the <code>MAIL_PASSWORD</code>.</li>
+</ul>
+</li>
+<li>Send from a domain that is already verified in the <code>renuo-develop</code> organization (see <a href="https://sendibus.ch/org/renuo-develop/domains">https://sendibus.ch/org/renuo-develop/domains</a>),
+or add one at <code>https://sendibus.ch/org/renuo-develop/servers/[project-name]-develop/domains/new</code></li>
+</ol>
+<h2 id="set-the-env-variables-on-deploio"><a class="header" href="#set-the-env-variables-on-deploio">Set the ENV variables on Deploio</a></h2>
+<p>Replace <code>[credential-key]</code> with the key from 1Password and set the sender address of the app:</p>
+<pre><code class="language-sh">nctl update app main \
+  --project renuo-[project-name] \
+  --env="MAIL_HOST=sendibus.ch" \
+  --env="MAIL_USERNAME=renuo/[project-name]-main" \
+  --sensitive-env="MAIL_PASSWORD=[credential-key]" \
+  --env="MAIL_SENDER=App Name &lt;app@yourdomain.tld&gt;"
+
+nctl update app develop \
+  --project renuo-[project-name] \
+  --env="MAIL_HOST=sendibus.ch" \
+  --env="MAIL_USERNAME=renuo-develop/[project-name]-develop" \
+  --sensitive-env="MAIL_PASSWORD=[credential-key]" \
+  --env="MAIL_SENDER=App Name &lt;app@yourdomain.tld&gt;"
+</code></pre>
+<p><code>MAIL_USERNAME</code> is always <code>{organization slug}/{server short name}</code>.</p>
+<h2 id="verify-1"><a class="header" href="#verify-1">Verify</a></h2>
+<p>Send a test email from the Rails console of each environment:</p>
+<pre><code class="language-ruby">ActionMailer::Base.mail(to: 'yourname@renuo.ch', from: ENV.fetch('MAIL_SENDER'), subject: 'Testmail', body: 'Mail content').deliver_now!
+</code></pre>
+<ul>
+<li>Check that it arrived in the outgoing messages of the mail server, e.g. <code>https://sendibus.ch/org/renuo/servers/[project-name]-main/messages/outgoing</code></li>
+<li>Send one to <a href="https://www.mail-tester.com">https://www.mail-tester.com</a> to check SPF, DKIM and DMARC</li>
+</ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="sparkpost--mailtrap-1"><a class="header" href="#sparkpost--mailtrap-1">SparkPost &amp; Mailtrap</a></h1>
+<blockquote class="blockquote-tag blockquote-tag-important">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Important</p>
+<p>Sparkpost is only used by existing projects. New projects use Sendibus, see <a href="#sendibus-1">Sendibus</a>.</p>
+</blockquote>
 <blockquote class="blockquote-tag blockquote-tag-warning">
 <p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
 <p>Always use subaccounts in Sparkpost! Otherwise there may be compliance issues which can lead to the closing down of the whole Renuo account.</p>
@@ -3161,12 +3254,13 @@ it for you communicating the <code>[project-name]</code>.</p>
 <li>Check your DNS records, for example
 <ul>
 <li><code>CNAME</code> to Heroku (<a href="https://devcenter.heroku.com/articles/custom-domains">see their docs</a>)</li>
-<li><code>TXT</code> records for <a href="https://support.sparkpost.com/docs/getting-started/setting-up-domains">SparkPost sending domains</a></li>
+<li>Mails: SPF, DKIM and return path records for the sending domain</li>
 <li><code>CAA</code> records (<a href="https://developers.cloudflare.com/ssl/edge-certificates/caa-records/#create-caa-records">see Cloudflare</a>)</li>
 </ul>
 </li>
-<li>If SparkPost has been set up with the renuoapp.ch domain and the project has its own domain now, set up SparkPost again with its own domain</li>
-<li>Verify that SparkPost mails are working and the <a href="https://app.sparkpost.com/domains/list/sending">sending domain is validated</a>.</li>
+<li>If the app has been sending from the renuoapp.ch domain and the project has its own domain now, make sure to configure the sending
+domain and update the <code>MAIL_SENDER</code> ENV variable</li>
+<li>Verify that emails are delivered and the sending domain is verified</li>
 <li>Verify that SSL is working correctly</li>
 </ul>
 <p>If the final domain isn’t already in use, you can configure it also already:

@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-0e244015.js";
+            window.path_to_searchindex_js = "searchindex-85078f35.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-170943b7.js"></script>
+        <script src="toc-c0ca9cff.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -180,12 +180,13 @@
 <li>Check your DNS records, for example
 <ul>
 <li><code>CNAME</code> to Heroku (<a href="https://devcenter.heroku.com/articles/custom-domains">see their docs</a>)</li>
-<li><code>TXT</code> records for <a href="https://support.sparkpost.com/docs/getting-started/setting-up-domains">SparkPost sending domains</a></li>
+<li>Mails: SPF, DKIM and return path records for the sending domain</li>
 <li><code>CAA</code> records (<a href="https://developers.cloudflare.com/ssl/edge-certificates/caa-records/#create-caa-records">see Cloudflare</a>)</li>
 </ul>
 </li>
-<li>If SparkPost has been set up with the renuoapp.ch domain and the project has its own domain now, set up SparkPost again with its own domain</li>
-<li>Verify that SparkPost mails are working and the <a href="https://app.sparkpost.com/domains/list/sending">sending domain is validated</a>.</li>
+<li>If the app has been sending from the renuoapp.ch domain and the project has its own domain now, make sure to configure the sending
+domain and update the <code>MAIL_SENDER</code> ENV variable</li>
+<li>Verify that emails are delivered and the sending domain is verified</li>
 <li>Verify that SSL is working correctly</li>
 </ul>
 <p>If the final domain isn’t already in use, you can configure it also already:

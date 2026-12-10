@@ -41,7 +41,8 @@
 # Guides & Recipes
 
 - [Send Emails](ruby_on_rails/send_emails.md)
-- [Sparkpost & Mailtrap](sparkpost_and_mailtrap.md)
+- [Sendibus](sendibus.md)
+- [Sparkpost & Mailtrap (legacy)](sparkpost_and_mailtrap.md)
 - [Devise](ruby_on_rails/devise.md)
 - [Object Storage](ruby_on_rails/object_storage.md)
 - [Jest](ruby_on_rails/jest.md)

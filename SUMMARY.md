@@ -22,6 +22,7 @@
     - [Create an Application Server (Deploio)](ruby_on_rails/create_application_server_deploio.md)
     - [Create an Application Server (Heroku)](ruby_on_rails/create_application_server_heroku.md)
     - [Configure the CI/CD](ruby_on_rails/configure_ci.md)
+    - [Review Apps](ruby_on_rails/review_apps.md)
 - [Step 3: Quality Tools]()
     - [RSpec](ruby_on_rails/rspec.md)
     - [Linting and automatic checks](ruby_on_rails/linting_and_automatic_check.md)

@@ -1,0 +1,23 @@
+version: v1.0
+name: release
+
+agent:
+  machine:
+    type: f1-standard-2
+    os_image: ubuntu2404
+
+blocks:
+  - name: release
+    task:
+      secrets:
+        - name: rubygems-deploy
+      jobs:
+        - name: gem push
+          commands:
+            - checkout --use-cache
+            - sem-version ruby $(cat .ruby-version) -f
+            - GEMSPEC=$(ls *.gemspec)
+            - VERSION=$(ruby -e "puts Gem::Specification.load('$GEMSPEC').version")
+            - test "$VERSION" = "$SEMAPHORE_GIT_TAG_NAME"
+            - gem build "$GEMSPEC" --output release.gem
+            - gem push release.gem

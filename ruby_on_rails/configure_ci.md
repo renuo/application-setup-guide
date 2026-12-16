@@ -60,6 +60,7 @@ From now on, all the changes you will push on *develop* or *main*
 branches in GitHub will be automatically deployed to the related server.
 
 It's time to create some first Pull Requests with some improvements.
+To try them out before merging, set up [review apps](review_apps.md).
 
 **Don't forget to go back to the GitHub settings and add the CI to the required checks!**
 

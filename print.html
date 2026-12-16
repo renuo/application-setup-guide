@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-85078f35.js";
+            window.path_to_searchindex_js = "searchindex-5bc232cf.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-c0ca9cff.js"></script>
+        <script src="toc-83035ef0.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -796,12 +796,87 @@ Make sure it is green and deploys correctly:</p>
 <p>You have now your application running on all the environments.
 From now on, all the changes you will push on <em>develop</em> or <em>main</em>
 branches in GitHub will be automatically deployed to the related server.</p>
-<p>It’s time to create some first Pull Requests with some improvements.</p>
+<p>It’s time to create some first Pull Requests with some improvements.
+To try them out before merging, set up <a href="#review-apps">review apps</a>.</p>
 <p><strong>Don’t forget to go back to the GitHub settings and add the CI to the required checks!</strong></p>
 <h2 id="a-note-about-contacting-the-semaphore-support"><a class="header" href="#a-note-about-contacting-the-semaphore-support">A note about contacting the Semaphore support</a></h2>
 <p>The Semaphore Support team will use your primary Github email address for communication.
 If this is not the <code>renuo.ch</code> address, you need to tell them (<code>support@semaphoreci.com</code>)
 to change your contact email address manually.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="review-apps"><a class="header" href="#review-apps">Review Apps</a></h1>
+<p>A review app is a short-lived copy of your <code>develop</code> app that runs the code of a feature branch.
+Use it to smoke-test a pull request or to show a feature sketch to the customer before it is merged.</p>
+<blockquote class="blockquote-tag blockquote-tag-warning">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>You must have already set up <a href="#setup-application-server-for-deploio">Deploio</a> and
+<a href="#configure-the-ci">the CI/CD</a> with a <code>develop</code> app.</p>
+</blockquote>
+<h2 id="how-it-works"><a class="header" href="#how-it-works">How it works</a></h2>
+<p>Two Semaphore promotions, <code>review-app-deploy</code> and <code>review-app-purge</code>, appear as buttons on every branch workflow.
+They don’t run automatically: click them on the workflow of the branch you want to review.</p>
+<ul>
+<li><strong>Deploy</strong> copies the <code>develop</code> app, its Postgres database (restored from the latest backup),
+its key-value store and its bucket into new resources named <code>review-app-&lt;project hash&gt;-&lt;branch hash&gt;</code>.
+The app then follows the branch.</li>
+<li><strong>Purge</strong> deletes all resources of the branch’s review app again.</li>
+</ul>
+<p>A scheduled Semaphore task purges the review apps of merged or deleted branches,
+and those older than 14 days, every day.</p>
+<p>Both pipelines post to the project’s Slack notifications channel: the review app URL (with its basic auth credentials)
+and the pull request when it is ready, and a second message once it is purged.
+The scheduled task posts the same message for every review app it purges.</p>
+<h2 id="setup-2"><a class="header" href="#setup-2">Setup</a></h2>
+<pre><code class="language-sh">renuo review-app:setup-semaphoreci \
+  --project renuo-[project-name] \
+  --origin-pattern develop \
+  --slack-channel '#project-[project-name]-notifications'
+</code></pre>
+<p>The command writes <code>.semaphore/review-app-deploy.yml</code>, <code>.semaphore/review-app-purge.yml</code> and
+<code>.semaphore/review-app-purge-stale.yml</code> and prints the remaining steps. The templates are maintained in the
+<a href="https://github.com/renuo/renuo-cli/tree/main/lib/renuo/cli/templates/semaphore">renuo-cli repository</a>.</p>
+<ol>
+<li>Create a service account restricted to the Deploio project: <code>nctl create asa review-apps --project renuo-[project-name]</code></li>
+<li>Create a <a href="https://api.slack.com/messaging/webhooks">Slack incoming webhook</a> for <code>#project-[project-name]-notifications</code></li>
+<li>Store both as the Semaphore project secret <code>review-apps</code> with the <code>sem create secret</code> command the setup printed.
+It assumes that the Semaphore project is named like the Deploio project: pass your Semaphore project name to <code>-p</code>.</li>
+<li>The deploy pipeline also reads the <code>bundle-github</code> secret to link the pull request in Slack.</li>
+<li>Add the two promotions printed by the command to <code>.semaphore/semaphore.yml</code>, without <code>auto_promote</code></li>
+<li>Schedule a Semaphore task (Project settings &gt; Tasks) running <code>review-app-purge-stale.yml</code> on the default branch,
+e.g. daily with the cron expression <code>0 17 * * *</code></li>
+<li>Enable “Automatically delete head branches” in the GitHub repository settings,
+so the review apps of merged branches become stale</li>
+</ol>
+<h2 id="environment-variables"><a class="header" href="#environment-variables">Environment variables</a></h2>
+<p>With <code>--origin-pattern develop</code>, the review app takes over all environment variables of the <code>develop</code> app,
+secrets included: the generated deploy pipeline passes <code>--keep-envs=build,sensitive-build,runtime,sensitive-runtime</code>.
+Only <code>DATABASE_URL</code>, <code>REDIS_URL</code> and the bucket credentials are replaced by those of its own new resources.
+Treat review apps like staging and override what must differ in the deploy pipeline,
+where the template leaves a gap for it between deploying and starting the app.</p>
+<p>Any other origin (e.g. <code>main</code>) could be production, so the review app gets none of its variables
+and you have to set them all in that gap.</p>
+<p>Check at least:</p>
+<ul>
+<li><strong>Bucket</strong>: the new bucket’s credentials are always set as <code>DEPLOIO_S3_BUCKET</code>, <code>DEPLOIO_S3_ENDPOINT</code>,
+<code>DEPLOIO_S3_ACCESS_KEY</code> and <code>DEPLOIO_S3_SECRET_KEY</code>. If your <code>config/storage.yml</code> reads other names and you
+keep <code>develop</code>’s variables, the review app writes into <code>develop</code>’s bucket. Map them in the pipeline.
+A kept <code>DEPLOIO_S3_BUCKET_HOST</code> still points to <code>develop</code>’s bucket: override or unset it.</li>
+<li><strong>Database</strong>: only a Postgres database whose name contains <code>develop</code> is copied, and only if it has a backup.
+Otherwise a kept <code>DATABASE_URL</code> still points to <code>develop</code>’s database and the review app migrates it.</li>
+<li><strong>Host and mails</strong>: set <code>APP_HOST</code> and allow the review app’s domain (e.g. <code>RAILS_ALLOWED_DOMAINS</code>,
+as the template’s comment shows), and decide whether it may send real emails,
+since it runs on a copy of <code>develop</code>’s data.</li>
+<li><strong>Monitoring</strong>: set <code>APPSIGNAL_APP_ENV=review</code>.</li>
+</ul>
+<p>Never set <code>RAILS_MASTER_KEY</code> on the review app: it would expose all Rails credentials to unreviewed branch code.</p>
+<h2 id="check-it"><a class="header" href="#check-it">Check it</a></h2>
+<ol>
+<li>Push a branch and click <code>review-app-deploy</code> on its workflow</li>
+<li>The job log lists the copied database and bucket, not <code>none</code></li>
+<li>The Slack message arrives and the app opens</li>
+<li>Click <code>review-app-purge</code> and check that <code>nctl get all -p renuo-[project-name]</code> lists none of its resources anymore</li>
+<li>Run the scheduled task once by hand: it keeps every review app whose branch exists and that is younger than 14 days</li>
+</ol>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="setup-rspec"><a class="header" href="#setup-rspec">Setup RSpec</a></h1>
 <blockquote class="blockquote-tag blockquote-tag-note">
@@ -1552,7 +1627,7 @@ service to the customers.</p>
 setup to avoid premature costs. Once the go-live date is very close, we enable
 the monitoring only for the <code>main</code> environment, which <em>must</em> have a paid
 dyno.</p>
-<h2 id="setup-2"><a class="header" href="#setup-2">Setup</a></h2>
+<h2 id="setup-3"><a class="header" href="#setup-3">Setup</a></h2>
 <p>You will need Renuo-CLI to be set up and at the newest version:
 <code>gem install renuo-cli</code> → see <a href="https://github.com/renuo/renuo-cli">renuo-cli</a></p>
 <p>Run the command <code>renuo setup-uptimerobot [url]</code> (<code>url</code> is the address you want to monitor. e.g. <code>https://[project-name]-main.renuoapp.ch/up</code> or <code>https://customdomain.ch/up</code>)</p>
@@ -1885,7 +1960,7 @@ Return-Path:    something@bounce.renuo.ch
 <p><code>From:</code> Shows the sender to the recipient.</p>
 <p><code>Return-Path:</code> Tells the receiving mail server where it should send the bounces.</p>
 <p>When an email can’t be delivered, the receiving mail server sends a bounce to the envelope sender.</p>
-<h3 id="how-it-works"><a class="header" href="#how-it-works">How it works</a></h3>
+<h3 id="how-it-works-1"><a class="header" href="#how-it-works-1">How it works</a></h3>
 <ol>
 <li>Your application sends an email through SparkPost.</li>
 <li>The recipient’s mail server tries to deliver the email.</li>
@@ -2008,7 +2083,7 @@ You could also host a Single Page Application (SPA).</li>
 </ul>
 </li>
 </ul>
-<h2 id="setup-3"><a class="header" href="#setup-3">Setup</a></h2>
+<h2 id="setup-4"><a class="header" href="#setup-4">Setup</a></h2>
 <h3 id="preconditions"><a class="header" href="#preconditions">Preconditions</a></h3>
 <h4 id="renuo-cli"><a class="header" href="#renuo-cli">renuo-cli</a></h4>
 <p>You will need Renuo-CLI to be set up and at the newest version:</p>
@@ -2744,7 +2819,7 @@ can also opt-in for reporting only. However, this is not recommended since it is
 effective when it comes to actually preventing an attack. One possible scenario, where
 reporting only would be useful would be, when CSP should be introduced to a new project,
 but blocking would possibly cause the site to malfunction).</p>
-<h2 id="setup-4"><a class="header" href="#setup-4">Setup</a></h2>
+<h2 id="setup-5"><a class="header" href="#setup-5">Setup</a></h2>
 <p>Content Security Policy can be enabled by uncommenting the code given in
 <code>config/initializers/content_security_policy.rb</code>. This file has the following structure
 after configuration:</p>
@@ -3236,6 +3311,7 @@ it for you communicating the <code>[project-name]</code>.</p>
 <li><input disabled="" type="checkbox"> CI configured</li>
 <li><input disabled="" type="checkbox"> Server created</li>
 <li><input disabled="" type="checkbox"> CD configured</li>
+<li><input disabled="" type="checkbox"> Review apps configured</li>
 <li><input disabled="" type="checkbox"> App running</li>
 <li><input disabled="" type="checkbox"> Linting tools installed</li>
 <li><input disabled="" type="checkbox"> RSpec installed</li>
@@ -3311,7 +3387,7 @@ This is done via page rules in Cloudflare.</p>
 </tbody>
 </table>
 </div>
-<h2 id="setup-5"><a class="header" href="#setup-5">Setup</a></h2>
+<h2 id="setup-6"><a class="header" href="#setup-6">Setup</a></h2>
 <pre><code class="language-sh">git clone git@github.com:renuo/[project-name].git
 cd [project-name]
 bin/setup

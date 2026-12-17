@@ -1,0 +1,42 @@
+version: "v1.0"
+name: "[gem-name]"
+
+agent:
+  machine:
+    type: f1-standard-2
+    os_image: ubuntu2404
+
+auto_cancel:
+  running:
+    when: "true"
+
+fail_fast:
+  cancel:
+    when: "branch != 'main'"
+
+blocks:
+  - name: tests
+    execution_time_limit:
+      minutes: 5
+    dependencies: []
+    task:
+      prologue:
+        commands:
+          - checkout --use-cache
+          - sem-version ruby $(cat .ruby-version) -f
+          - source .semaphore/bin/cache_restore ruby
+          - bundle config set deployment 'true'
+          - bundle config set path 'vendor/bundle'
+          - bundle config set clean 'true'
+          - bundle install
+          - source .semaphore/bin/cache_store ruby
+      jobs:
+        - name: tests
+          commands:
+            - bin/check
+
+promotions:
+  - name: release
+    pipeline_file: release.yml
+    auto_promote:
+      when: "result = 'passed' and tag =~ '^[0-9]+[.][0-9]+[.][0-9]+$'"

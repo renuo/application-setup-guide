@@ -91,5 +91,5 @@ The following are not part of the sequential setup. Use them as needed for your 
 * SEO
   * redirect non-www to www
   * Header tags
-* [Recaptcha v3](recaptcha.md)
+* [ALTCHA](altcha.md)
 * [Wallee Payment Integration](wallee.md)

@@ -52,7 +52,7 @@
 - [FontAwesome](ruby_on_rails/font_awesome.md)
 - [Bullet](ruby_on_rails/bullet.md)
 - [Hotjar](ruby_on_rails/hotjar.md)
-- [Recaptcha v3](ruby_on_rails/recaptcha.md)
+- [ALTCHA](ruby_on_rails/altcha.md)
 - [Wallee Payment](ruby_on_rails/wallee.md)
 - [Content Security Policy](ruby_on_rails/content_security_policy.md)
 - [I18n](i18n.md)

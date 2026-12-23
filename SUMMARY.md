@@ -56,6 +56,7 @@
 - [Wallee Payment](ruby_on_rails/wallee.md)
 - [Content Security Policy](ruby_on_rails/content_security_policy.md)
 - [I18n](i18n.md)
+- [Release a Gem](gem_release.md)
 
 # Services
 

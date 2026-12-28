@@ -20,7 +20,7 @@ GEM
       tomlrb
     mixlib-shellout (3.4.10)
       chef-utils
-    rexml (3.5.0)
+    rexml (3.5.3)
     tomlrb (3.0.0)
     uri (1.1.4)
 
